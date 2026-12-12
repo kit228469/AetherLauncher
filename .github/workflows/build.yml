@@ -77,21 +77,19 @@ jobs:
 
       - name: Build debug APK
         run: |
-          gradle -p "${{ steps.project.outputs.dir }}" --no-daemon clean :app:assembleDebug
+          gradle -p "${{ steps.project.outputs.dir }}" --no-daemon --stacktrace clean :app:assembleDebug
 
-      - name: Align and verify APK
+      - name: Verify APK
         shell: bash
         run: |
           set -euo pipefail
           PROJECT="${{ steps.project.outputs.dir }}"
           APK="$PROJECT/app/build/outputs/apk/debug/app-debug.apk"
-          ALIGNED_APK="$PROJECT/app/build/outputs/apk/debug/AetherLauncher-debug.apk"
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
-
+          OUT="$PROJECT/app/build/outputs/apk/debug/AetherLauncher-debug.apk"
           test -s "$APK"
-          "$BUILD_TOOLS/zipalign" -p -f 4 "$APK" "$ALIGNED_APK"
-          "$BUILD_TOOLS/apksigner" verify --verbose "$ALIGNED_APK"
-          ls -lh "$ALIGNED_APK"
+          cp "$APK" "$OUT"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$OUT"
+          ls -lh "$OUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
